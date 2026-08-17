@@ -13,6 +13,14 @@ class SpotReport extends HiveObject {
   String author;
   DateTime postedAt;
 
+  /// Account that posted this report. Null for seed reports and for anything
+  /// written before accounts existed — [author] stays the display name.
+  String? authorId;
+
+  /// Server-assigned id, set once the report has synced. Null means local-only,
+  /// which is what a sync queue looks for.
+  String? remoteId;
+
   SpotReport({
     required this.spotId,
     required ReportType type,
@@ -21,7 +29,12 @@ class SpotReport extends HiveObject {
     this.photoLabel,
     required this.author,
     required this.postedAt,
+    this.authorId,
+    this.remoteId,
   }) : typeIndex = type.index;
+
+  /// True while the report exists only on this device.
+  bool get isPendingSync => remoteId == null;
 
   ReportType get type => ReportType.values[typeIndex];
 
@@ -45,6 +58,8 @@ class SpotReportAdapter extends TypeAdapter<SpotReport> {
     final fields = <int, dynamic>{
       for (var i = reader.readByte(); i > 0; i--) reader.readByte(): reader.read(),
     };
+    // Fields 7 and 8 were added after the first release. Records written by the
+    // older adapter simply have no entry for them, so they read back as null.
     return SpotReport(
       spotId: fields[0] as String,
       type: ReportType.values[fields[1] as int],
@@ -53,13 +68,15 @@ class SpotReportAdapter extends TypeAdapter<SpotReport> {
       photoLabel: fields[4] as String?,
       author: fields[5] as String,
       postedAt: fields[6] as DateTime,
+      authorId: fields[7] as String?,
+      remoteId: fields[8] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, SpotReport obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.spotId)
       ..writeByte(1)
@@ -73,6 +90,10 @@ class SpotReportAdapter extends TypeAdapter<SpotReport> {
       ..writeByte(5)
       ..write(obj.author)
       ..writeByte(6)
-      ..write(obj.postedAt);
+      ..write(obj.postedAt)
+      ..writeByte(7)
+      ..write(obj.authorId)
+      ..writeByte(8)
+      ..write(obj.remoteId);
   }
 }
