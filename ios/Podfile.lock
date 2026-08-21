@@ -5,18 +5,39 @@ PODS:
     - FlutterMacOS
   - image_picker_ios (0.0.1):
     - Flutter
+  - mapbox_maps_flutter (2.28.4):
+    - Flutter
+    - MapboxMaps (= 11.28.4)
+    - Turf (= 4.0.0)
+  - MapboxCommon (24.28.4):
+    - Turf (= 4.0.0)
+  - MapboxCoreMaps (11.28.4):
+    - MapboxCommon (= 24.28.4)
+  - MapboxMaps (11.28.4):
+    - MapboxCommon (= 24.28.4)
+    - MapboxCoreMaps (= 11.28.4)
+    - Turf (= 4.0.0)
   - permission_handler_apple (9.4.8):
     - Flutter
   - shared_preferences_foundation (0.0.1):
     - Flutter
     - FlutterMacOS
+  - Turf (4.0.0)
 
 DEPENDENCIES:
   - Flutter (from `Flutter`)
   - geolocator_apple (from `.symlinks/plugins/geolocator_apple/darwin`)
   - image_picker_ios (from `.symlinks/plugins/image_picker_ios/ios`)
+  - mapbox_maps_flutter (from `.symlinks/plugins/mapbox_maps_flutter/ios`)
   - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
+
+SPEC REPOS:
+  trunk:
+    - MapboxCommon
+    - MapboxCoreMaps
+    - MapboxMaps
+    - Turf
 
 EXTERNAL SOURCES:
   Flutter:
@@ -25,6 +46,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/geolocator_apple/darwin"
   image_picker_ios:
     :path: ".symlinks/plugins/image_picker_ios/ios"
+  mapbox_maps_flutter:
+    :path: ".symlinks/plugins/mapbox_maps_flutter/ios"
   permission_handler_apple:
     :path: ".symlinks/plugins/permission_handler_apple/ios"
   shared_preferences_foundation:
@@ -34,9 +57,14 @@ SPEC CHECKSUMS:
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
   geolocator_apple: 66b711889fd333205763b83c9dcf0a57a28c7afd
   image_picker_ios: 4f2f91b01abdb52842a8e277617df877e40f905b
+  mapbox_maps_flutter: c4db161c4c80e491d9ae0ea302e290007b38eb4f
+  MapboxCommon: 3f35c61270d16eca1594155a1085c6516b0dd3b5
+  MapboxCoreMaps: c4c357c77426d21c71f1ea0e24f369f728c5ad50
+  MapboxMaps: fcb78636518434ef978fbd024ca92e2c6f30c9da
   permission_handler_apple: ee2fe0fd04551b304eb002714ff067c371c822ed
   shared_preferences_foundation: 5086985c1d43c5ba4d5e69a4e8083a389e2909e6
+  Turf: c9eb11a65d96af58cac523460fd40fec5061b081
 
-PODFILE CHECKSUM: 3c63482e143d1b91d2d2560aee9fb04ecc74ac7e
+PODFILE CHECKSUM: e759a54a4d13f57484a4a2cb2170ef198b4a5471
 
 COCOAPODS: 1.16.2

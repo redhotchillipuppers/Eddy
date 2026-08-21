@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# API keys — passed in with --dart-define-from-file, never committed.
+# See SETUP-MAPBOX.md. Copy mapbox.env.example.json to mapbox.env.json.
+mapbox.env.json

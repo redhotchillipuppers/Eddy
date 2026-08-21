@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' show MapboxOptions;
 
+import 'core/map/map_config.dart';
 import 'core/theme/eddy_theme.dart';
 import 'data/models/paddle_trip.dart';
 import 'data/models/spot_report.dart';
@@ -11,6 +13,12 @@ import 'presentation/screens/map/map_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Must happen before any map is built. Absent a token the map degrades to the
+  // schematic region map rather than failing, so this is not fatal.
+  if (MapConfig.hasToken) {
+    MapboxOptions.setAccessToken(MapConfig.accessToken);
+  }
 
   await Hive.initFlutter();
   Hive.registerAdapter(PaddleTripAdapter());

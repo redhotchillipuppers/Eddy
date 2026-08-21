@@ -7,20 +7,21 @@ import '../../../core/theme/eddy_text.dart';
 import '../../../core/theme/eddy_theme.dart';
 import '../../../data/models/launch_spot.dart';
 import '../../../data/models/spot_enums.dart';
+import '../../../data/services/map_home_store.dart';
 import '../../../data/services/spot_repository.dart';
-import '../../widgets/eddy_pin.dart';
+import '../../widgets/eddy_map.dart';
 import '../../widgets/glass_panel.dart';
-import '../../widgets/schematic_map.dart';
 import '../log/trip_log_screen.dart';
 import '../spot/spot_sheet.dart';
 import '../tracking/tracking_screen.dart';
+import 'layers_sheet.dart';
 import 'legend_sheet.dart';
 import 'search_sheet.dart';
 import 'settings_sheet.dart';
 
-/// Home: the region map. Pins encode hazard (colour) and freshness
-/// (fade + dot). Search, filter, locate-me, pin key, and the two bottom
-/// actions — minimal chrome, everything else lives in sheets.
+/// Home: the map. Pins encode hazard (colour) and freshness (fade + dot).
+/// Search, filter, layer, locate-me, pin key, and the two bottom actions —
+/// minimal chrome, everything else lives in sheets.
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
 
@@ -31,6 +32,8 @@ class MapScreen extends StatefulWidget {
 class _MapScreenState extends State<MapScreen> {
   static const _filters = ['All', 'Sea', 'River', 'Lake'];
   String _filter = 'All';
+
+  final EddyMapController _map = EddyMapController();
 
   bool _matches(LaunchSpot spot) {
     switch (_filter) {
@@ -48,43 +51,18 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final spots = SpotRepository.instance.spots;
-    final size = MediaQuery.of(context).size;
+    final spots = SpotRepository.instance.spots.where(_matches).toList();
 
     return Scaffold(
       backgroundColor: c.land,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const SchematicRegionMap(),
-          // Water-body labels, positioned in the map's design space.
-          _mapLabel(size, 60 / 393, 190 / 852, 'Camel Estuary',
-              fromBottom: true),
-          _mapLabel(size, 262 / 393, 236 / 852, 'Siblyback Lake'),
-          for (final spot in spots.where(_matches))
-            Positioned(
-              left: spot.mapX * size.width - 22,
-              top: spot.mapY * size.height - 22,
-              child: Semantics(
-                label: spot.name,
-                button: true,
-                child: GestureDetector(
-                  key: Key('pin-${spot.id}'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => showSpotSheet(context, spot),
-                  child: SizedBox(
-                    width: kEddyMinHit,
-                    height: kEddyMinHit,
-                    child: Center(
-                      child: EddyPin(
-                        hazard: spot.hazardState,
-                        freshness: spot.freshness,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          EddyMap(
+            spots: spots,
+            controller: _map,
+            onSpotTap: (spot) => showSpotSheet(context, spot),
+          ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -100,6 +78,8 @@ class _MapScreenState extends State<MapScreen> {
                     children: [
                       _pinKeyChip(c),
                       const Spacer(),
+                      _layersButton(c),
+                      const SizedBox(width: 10),
                       _locateButton(c),
                     ],
                   ),
@@ -111,28 +91,6 @@ class _MapScreenState extends State<MapScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _mapLabel(Size size, double fx, double fy, String label,
-      {bool fromBottom = false}) {
-    return Positioned(
-      left: fx * size.width,
-      top: fromBottom ? null : fy * size.height,
-      bottom: fromBottom ? (fy) * size.height : null,
-      child: IgnorePointer(
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: EddyText.ui,
-            fontSize: 12,
-            fontStyle: FontStyle.italic,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.04 * 12,
-            color: context.colors.ink3,
-          ),
-        ),
       ),
     );
   }
@@ -279,6 +237,25 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
+  Widget _layersButton(EddyColors c) {
+    return SizedBox(
+      width: 52,
+      height: 52,
+      child: GlassPanel(
+        borderRadius: BorderRadius.circular(26),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () => showLayersSheet(context),
+          child: Semantics(
+            label: 'Map layer',
+            button: true,
+            child: Icon(Icons.layers_outlined, size: 22, color: c.brand),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _locateButton(EddyColors c) {
     return SizedBox(
       width: 52,
@@ -288,7 +265,11 @@ class _MapScreenState extends State<MapScreen> {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: _locateMe,
-          child: Icon(Icons.my_location, size: 22, color: c.brand),
+          child: Semantics(
+            label: 'Centre on my location',
+            button: true,
+            child: Icon(Icons.my_location, size: 22, color: c.brand),
+          ),
         ),
       ),
     );
@@ -308,9 +289,33 @@ class _MapScreenState extends State<MapScreen> {
       );
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Centring on your location…')),
-    );
+
+    // The schematic fallback has no camera to move, so say so rather than
+    // silently doing nothing.
+    if (!_map.isLive) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Map is unavailable in this build.')),
+      );
+      return;
+    }
+
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 12),
+        ),
+      );
+      await _map.flyTo(position.latitude, position.longitude, zoom: 13.5);
+      // Remember it, so the next cold start opens here instead of the seeded
+      // demo region.
+      await MapHomeStore.save(position.latitude, position.longitude);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not get a location fix yet.')),
+      );
+    }
   }
 
   Widget _bottomActions(EddyColors c) {

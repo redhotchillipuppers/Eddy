@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/map/basemap.dart';
 import '../../../core/theme/eddy_colors.dart';
 import '../../../core/theme/eddy_text.dart';
 import '../../../core/theme/eddy_theme.dart';
 import '../../../domain/controllers/settings_controller.dart';
 import '../../widgets/eddy_buttons.dart';
 
-/// Minimal settings: appearance and wind units. Reached from the avatar in
-/// the search bar — minimal chrome, no separate profile screen.
+/// Minimal settings: appearance, wind units and the default map layer. Reached
+/// from the avatar in the search bar — minimal chrome, no separate profile
+/// screen.
 Future<void> showSettingsSheet(BuildContext context) {
   return showModalBottomSheet(
     context: context,
@@ -79,6 +81,21 @@ class SettingsSheet extends StatelessWidget {
                 onSelect: (i) =>
                     settings.setWindUnit(WindUnit.values[i]),
               )),
+          const SizedBox(height: 20),
+          Text('MAP LAYER', style: EddyText.label(c)),
+          const SizedBox(height: 8),
+          Obx(() {
+            // Same single value the map switcher writes to — picking here and
+            // picking on the map are the same act.
+            final options = BasemapMeta.selectable;
+            final current = settings.basemap.value;
+            return _SegmentRow(
+              options: [for (final b in options) b.label],
+              selectedIndex:
+                  options.indexOf(current).clamp(0, options.length - 1),
+              onSelect: (i) => settings.setBasemap(options[i]),
+            );
+          }),
           const SizedBox(height: 16),
           Text(
             'Tide in metres · distance in miles',

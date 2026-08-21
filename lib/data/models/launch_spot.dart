@@ -72,7 +72,15 @@ class LaunchSpot {
   final Freshness freshness;
   final String updatedLabel; // "updated 2 h ago" / "last note 3 wks ago"
 
+  /// Real-world position, WGS84 decimal degrees. This is what the map draws
+  /// from, and what a "spots near me" query will filter on.
+  final double lat;
+  final double lng;
+
   /// Fractional position on the schematic region map (0..1 of 393x852).
+  ///
+  /// Only used by the schematic fallback, which renders when no Mapbox token is
+  /// configured — token-less checkouts and widget tests. Real builds ignore it.
   final double mapX;
   final double mapY;
 
@@ -97,6 +105,8 @@ class LaunchSpot {
     required this.hazardState,
     required this.freshness,
     required this.updatedLabel,
+    required this.lat,
+    required this.lng,
     required this.mapX,
     required this.mapY,
     required this.conditions,

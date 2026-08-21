@@ -2,8 +2,15 @@ import '../models/launch_spot.dart';
 import '../models/spot_enums.dart';
 import '../models/spot_report.dart';
 
-/// Seeded spot data for the Cornwall demo region. Positions are fractions of
-/// the schematic map's 393x852 design space.
+/// Seeded spot data for the Cornwall demo region.
+///
+/// [LaunchSpot.lat]/[LaunchSpot.lng] are what the real map draws from. These
+/// seeded values are approximate — good enough to land the pin on the right
+/// stretch of water, not surveyed. Verify each one against aerial or OS imagery
+/// before this region ships, and replace this whole class with Firestore.
+///
+/// `mapX`/`mapY` are fractions of the schematic map's 393x852 design space, and
+/// only matter for the token-less schematic fallback.
 class SpotRepository {
   SpotRepository._();
   static final SpotRepository instance = SpotRepository._();
@@ -21,6 +28,8 @@ class SpotRepository {
       hazardState: HazardState.ok,
       freshness: Freshness.fresh,
       updatedLabel: 'updated 2 h ago',
+      lat: 50.5157,
+      lng: -4.8330,
       mapX: 168 / _designW,
       mapY: 560 / _designH,
       photoLabels: ['slip at half tide', '+4 photos'],
@@ -70,6 +79,8 @@ class SpotRepository {
       hazardState: HazardState.caution,
       freshness: Freshness.thisWeek,
       updatedLabel: 'updated 3 days ago',
+      lat: 50.5407,
+      lng: -4.9366,
       mapX: 88 / _designW,
       mapY: 636 / _designH,
       photoLabels: ['harbour steps'],
@@ -90,6 +101,8 @@ class SpotRepository {
       hazardState: HazardState.ok,
       freshness: Freshness.fresh,
       updatedLabel: 'updated 5 h ago',
+      lat: 50.5375,
+      lng: -4.9280,
       mapX: 128 / _designW,
       mapY: 664 / _designH,
       photoLabels: ['slip at low water'],
@@ -110,6 +123,8 @@ class SpotRepository {
       hazardState: HazardState.noData,
       freshness: Freshness.older,
       updatedLabel: 'last note 3 wks ago',
+      lat: 50.5262,
+      lng: -4.8737,
       mapX: 150 / _designW,
       mapY: 610 / _designH,
       photoLabels: ['muddy foreshore'],
@@ -130,6 +145,8 @@ class SpotRepository {
       hazardState: HazardState.warning,
       freshness: Freshness.fresh,
       updatedLabel: 'updated 1 h ago',
+      lat: 50.4790,
+      lng: -4.4600,
       mapX: 250 / _designW,
       mapY: 300 / _designH,
       photoLabels: ['put-in above the falls'],
@@ -150,6 +167,8 @@ class SpotRepository {
       hazardState: HazardState.ok,
       freshness: Freshness.older,
       updatedLabel: 'last note 2 wks ago',
+      lat: 50.4938,
+      lng: -4.7912,
       mapX: 226 / _designW,
       mapY: 120 / _designH,
       photoLabels: ['bridge pool'],
@@ -170,6 +189,8 @@ class SpotRepository {
       hazardState: HazardState.noData,
       freshness: Freshness.older,
       updatedLabel: 'last note 3 wks ago',
+      lat: 50.5108,
+      lng: -4.4536,
       mapX: 336 / _designW,
       mapY: 168 / _designH,
       photoLabels: ['north shore beach'],
