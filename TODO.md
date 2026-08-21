@@ -61,9 +61,9 @@ blocker for anything downstream of it.
 
 ### 1.3 Map
 
-- [ ] **Search should move the camera.** `showSearchSheet` opens the sheet but
-      never flies to the spot. `EddyMapController.flyToSpot` already exists and
-      is unused — the sheet just needs to hand the spot back.
+- [x] **Search should move the camera.** `showSearchSheet` now takes the map
+      controller and flies to the picked spot (when the real map is live) as its
+      detail sheet opens.
 - [ ] **Build the combined Mapbox Studio style** and set `EDDY_MAP_STYLE_URI`.
       Turns layer switching into a visibility toggle instead of a `setStyleURI`
       that discards runtime sources and rebuilds the annotation manager.
@@ -197,10 +197,10 @@ Everything here already renders. It is just not true yet.
 
 ### 3.1 Correctness / accessibility
 
-- [ ] `[!]` **`_SegmentRow` selected segment has a dead `onPressed: () {}`.**
-      Used in Settings for theme, wind unit and map layer. Harmless today
-      (re-selecting the current option is a no-op) but it is a real button that
-      does nothing and it will bite when the segments gain state.
+- [x] `[!]` **`_SegmentRow` selected segment has a dead `onPressed: () {}`.**
+      Now forwards to the real `onSelect` handler — re-selecting is an
+      idempotent set, and taps can never be silently swallowed when the
+      segments gain state.
 - [ ] **Dynamic Type / text scaling.** The design pins font sizes; check the
       oversized tracking readout and the stat tiles at 200% text scale.
 - [ ] **Contrast check on the glass panels** over satellite imagery. Dark aerial
@@ -219,8 +219,8 @@ Everything here already renders. It is just not true yet.
       conditions are fetched, every panel needs one.
 - [ ] **Error / offline states.** Same. "Couldn't reach the tide service" needs a
       designed slot in `ConditionsPanel`.
-- [ ] **Empty search results.** The list simply renders nothing for a query that
-      matches no spot.
+- [x] **Empty search results.** The sheet now shows "No spots match" for a
+      query that matches no spot.
 - [ ] **First-run.** No onboarding, no explanation of the pin colours before the
       first map, no location-permission rationale.
 

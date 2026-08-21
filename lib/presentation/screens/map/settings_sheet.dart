@@ -130,7 +130,9 @@ class _SegmentRow extends StatelessWidget {
               height: kEddyMinHit,
               child: i == selectedIndex
                   ? FilledButton(
-                      onPressed: () {},
+                      // Forwards to the real handler so re-selecting stays a
+                      // harmless idempotent set, never a swallowed tap.
+                      onPressed: () => onSelect(selectedIndex),
                       style: FilledButton.styleFrom(
                         backgroundColor: c.brand,
                         foregroundColor: c.brandInk,
