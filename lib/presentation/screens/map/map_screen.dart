@@ -100,7 +100,7 @@ class _MapScreenState extends State<MapScreen> {
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         borderRadius: BorderRadius.circular(999),
-        onTap: () => showSearchSheet(context),
+        onTap: () => showSearchSheet(context, map: _map),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           child: Row(

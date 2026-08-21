@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/eddy_colors.dart';
@@ -5,11 +7,13 @@ import '../../../core/theme/eddy_text.dart';
 import '../../../core/theme/eddy_theme.dart';
 import '../../../data/models/launch_spot.dart';
 import '../../../data/services/spot_repository.dart';
+import '../../widgets/eddy_map.dart';
 import '../../widgets/eddy_pin.dart';
 import '../spot/spot_sheet.dart';
 
-/// Search launch spots by name or area; picking one opens its detail sheet.
-Future<void> showSearchSheet(BuildContext context) async {
+/// Search launch spots by name or area; picking one flies the map there and
+/// opens its detail sheet.
+Future<void> showSearchSheet(BuildContext context, {EddyMapController? map}) async {
   final spot = await showModalBottomSheet<LaunchSpot>(
     context: context,
     isScrollControlled: true,
@@ -19,6 +23,11 @@ Future<void> showSearchSheet(BuildContext context) async {
     builder: (_) => const SearchSheet(),
   );
   if (spot != null && context.mounted) {
+    // Fly while the spot sheet is up, so closing it lands on the spot rather
+    // than wherever the camera happened to be.
+    if (map != null && map.isLive) {
+      unawaited(map.flyToSpot(spot));
+    }
     await showSpotSheet(context, spot);
   }
 }
@@ -95,13 +104,22 @@ class _SearchSheetState extends State<SearchSheet> {
             ),
             const SizedBox(height: 12),
             Flexible(
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: results.length,
-                separatorBuilder: (_, __) =>
-                    Divider(height: 1, color: c.line),
-                itemBuilder: (context, i) => _row(context, results[i]),
-              ),
+              child: results.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 28),
+                      child: Text(
+                        'No spots match "$_query"',
+                        style: EddyText.body(c).copyWith(color: c.ink3),
+                        textAlign: TextAlign.center,
+                      ),
+                    )
+                  : ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: results.length,
+                      separatorBuilder: (_, __) =>
+                          Divider(height: 1, color: c.line),
+                      itemBuilder: (context, i) => _row(context, results[i]),
+                    ),
             ),
           ],
         ),

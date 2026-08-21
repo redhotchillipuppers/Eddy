@@ -161,9 +161,6 @@ Before turning it on:
 - **Gestures are untouched.** Disabling rotate and pitch would suit a one-handed,
   cold-fingers app, but the `GesturesSettings` field names weren't verified, so
   it was left out rather than guessed at.
-- **Search doesn't move the camera.** Picking a spot from search opens its sheet
-  but does not fly to it. `EddyMapController.flyToSpot` exists ready for this;
-  it needs `showSearchSheet` to hand the spot back.
 - **Offline is not built.** `TileStore` / `OfflineManager` are the APIs. Verify
   whether region downloads are fully covered by MAU or still capped per user —
   older SDK versions capped around 6,000 tiles each.
