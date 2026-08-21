@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "446330541494",
+    "project_id": "eddy-bf616",
+    "storage_bucket": "eddy-bf616.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:446330541494:android:06e9ebdfdfb56e0ec9dd17",
+        "android_client_info": {
+          "package_name": "com.eddyapp.eddy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCIOBaUHgHvcXg1yAlMUkX8gVmdQwPiaoE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
