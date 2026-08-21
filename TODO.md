@@ -21,10 +21,12 @@ blocker for anything downstream of it.
 - [x] `[!]` **Wire up Firebase.** Project `eddy-bf616` configured via the
       FlutterFire CLI (Android/iOS/web); `Firebase.initializeApp` runs in
       `main()` before anything else. Unblocks everything below.
-- [ ] **Auth.** Anonymous-first: a paddler can browse, log trips and read reports
-      with no account. Upgrading to Apple/Google sign-in is only needed to *post*.
-      Report attribution already has the field for it — `SpotReport.authorId` is
-      declared and never written.
+- [ ] `[!]` **Auth screen — sign-in gates the app.** Decided 2026-08-21,
+      superseding the earlier anonymous-first plan: no login, no app. A
+      dedicated auth screen (Apple/Google sign-in) sits before `MapScreen`;
+      nothing renders without a signed-in user. Fill `SpotReport.authorId`
+      from the signed-in uid — it is declared and never written. Note: offering
+      Google sign-in on iOS obliges Sign in with Apple too (App Store rule).
 - [ ] **Profile.** Display name and avatar initial. The search bar avatar is a
       hard-coded `'S'` and the composer footer says "Posted as Sam" (see §2.4).
 - [ ] **Firestore schema for spots.** `SpotRepository` becomes a repository over
