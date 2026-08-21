@@ -18,9 +18,9 @@ blocker for anything downstream of it.
 
 ### 1.1 Backend and accounts
 
-- [ ] `[!]` **Wire up Firebase.** Decided 2026-08-17, still not started. Project,
-      `firebase_options.dart`, `firebase_core` in `main()` before `runApp`.
-      Everything below this line depends on it.
+- [x] `[!]` **Wire up Firebase.** Project `eddy-bf616` configured via the
+      FlutterFire CLI (Android/iOS/web); `Firebase.initializeApp` runs in
+      `main()` before anything else. Unblocks everything below.
 - [ ] **Auth.** Anonymous-first: a paddler can browse, log trips and read reports
       with no account. Upgrading to Apple/Google sign-in is only needed to *post*.
       Report attribution already has the field for it — `SpotReport.authorId` is
